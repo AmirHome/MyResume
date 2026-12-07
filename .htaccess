@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Old CV filename -> stable CV filename
+    RewriteRule ^CV-20250627-software-development-engineer-amir-hoss\.pdf$ /amir-hoss-cv.pdf [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
