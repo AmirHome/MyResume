@@ -47,3 +47,20 @@ rsync -rlptvzc --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r $MODE \
     --exclude "deploy.sh" \
     -e "ssh -p $SSH_PORT" \
     ./ "$SSH_USER@$SSH_HOST:$REMOTE_DIR"
+
+# macOS ships openrsync, which does not apply --chmod to the root folder, so
+# public_html can end up 700 (the local folder's mode) and the whole site
+# returns 403. Fix the modes on the server after every live upload and check.
+if [[ -z "$MODE" ]]; then
+    ROOT_MODE="$(ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "
+        chmod 755 '$REMOTE_DIR' &&
+        find '$REMOTE_DIR' -type d -perm 700 -exec chmod 755 {} + &&
+        find '$REMOTE_DIR' -type f -perm 600 -exec chmod 644 {} + &&
+        stat -c %a '$REMOTE_DIR'")"
+    if [[ "$ROOT_MODE" != "755" ]]; then
+        echo "public_html mode is $ROOT_MODE, expected 755. The site may return 403." >&2
+        exit 1
+    fi
+    echo "Permissions checked: public_html is 755."
+    echo "Next: flush the Dynamic Cache in SiteGround Site Tools (Speed > Caching)."
+fi
