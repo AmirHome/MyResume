@@ -37,7 +37,7 @@ else
     echo "Dry-run for commit $(git rev-parse --short HEAD); nothing will change. Use --live to deploy."
 fi
 
-rsync -rlptvzc $MODE \
+rsync -rlptvzc --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r $MODE \
     --exclude ".git/" \
     --exclude ".github/" \
     --exclude ".idea/" \
